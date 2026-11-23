@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PERFIL, cadastrarColaborador, montarCadastroColaborador, validarSenha } from '../../../entities/usuario';
+import { useBuscaCep } from '../../../entities/endereco';
 import { mensagemDeErro } from '../../../shared/api';
 
 const VAZIO = { nome: '', email: '', cpf: '', telefone: '', celular: '', cep: '', estado: '', cidade: '', rua: '', numero: '', senha: '', confirma: '' };
@@ -14,6 +15,9 @@ export function useCadastroColaborador({ onCadastrado } = {}) {
     const [erro, setErro] = useState('');
     const [sucesso, setSucesso] = useState('');
     const [enviando, setEnviando] = useState(false);
+
+    // CEP completo (8 dígitos) -> preenche rua, cidade e estado pelo ViaCEP.
+    const { buscando: buscandoCep, erroCep } = useBuscaCep(valores.cep, (e) => setValores((atual) => ({ ...atual, rua: e.rua, cidade: e.cidade, estado: e.estado })));
 
     const campo = (nome) => ({ value: valores[nome], onChange: (e) => setValores((atual) => ({ ...atual, [nome]: e.target.value })) });
 
@@ -34,5 +38,5 @@ export function useCadastroColaborador({ onCadastrado } = {}) {
             .finally(() => setEnviando(false));
     };
 
-    return { campo, perfil, setPerfil, erro, sucesso, enviando, cadastrar };
+    return { campo, buscandoCep, erroCep, perfil, setPerfil, erro, sucesso, enviando, cadastrar };
 }

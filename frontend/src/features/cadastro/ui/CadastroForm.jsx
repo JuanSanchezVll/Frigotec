@@ -5,7 +5,7 @@ import { useCadastro } from '../model/useCadastro';
 
 /** Segmento ui da feature cadastro (3 passos). Estado, validação e envio ficam em ../model/useCadastro. */
 export function CadastroForm() {
-    const { passo, setPasso, tipo, setTipo, pessoaJuridica: pj, campo, erro, enviando, cadastrar } = useCadastro();
+    const { passo, setPasso, tipo, setTipo, pessoaJuridica: pj, campo, buscandoCep, erroCep, erro, enviando, cadastrar } = useCadastro();
     return (<div className="w-full max-w-[520px] rounded-xl border border-borda bg-fundo p-6 shadow-2 md:p-9">
       <Steps etapas={['Tipo de pessoa', 'Seus dados', 'Acesso']} atual={passo}/>
       <div key={passo} className="anim-slide mt-10">
@@ -34,6 +34,7 @@ export function CadastroForm() {
                 <FloatField icon={MapPin} label="CEP" {...campo('cep')}/>
                 <FloatField icon={MapPin} label="Estado (UF)" maxLength={2} {...campo('estado')}/>
               </div>
+              {(buscandoCep || erroCep) && <p className="texto-pequeno text-texto-secundario">{buscandoCep ? 'Buscando endereço…' : erroCep}</p>}
               <FloatField icon={MapPin} label="Cidade" {...campo('cidade')}/>
               <div className="grid grid-cols-[1fr_120px] gap-4">
                 <FloatField icon={MapPin} label="Rua" {...campo('rua')}/>

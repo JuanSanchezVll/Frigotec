@@ -2,6 +2,7 @@
 export * from "./anexo"
 export * from "./chamado"
 export * from "./dashboard"
+export * from "./endereco"
 export * from "./equipamento"
 export * from "./estado"
 export * from "./mensagem"

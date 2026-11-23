@@ -4,7 +4,7 @@ import { useCadastroColaborador } from '../model/useCadastroColaborador';
 
 /** Segmento ui da feature cadastro-colaborador (formulário do ADMIN). A regra e o envio ficam em ../model. */
 export function CadastroColaboradorForm({ onCadastrado }) {
-    const { campo, perfil, setPerfil, erro, sucesso, enviando, cadastrar } = useCadastroColaborador({ onCadastrado });
+    const { campo, buscandoCep, erroCep, perfil, setPerfil, erro, sucesso, enviando, cadastrar } = useCadastroColaborador({ onCadastrado });
     return (<div className="w-full rounded-xl border border-borda bg-fundo p-6 shadow-2 md:p-8">
       <h2 className="texto-h2">Novo colaborador</h2>
       <p className="mt-2 text-texto-secundario">O colaborador entra com o e-mail e a senha que você definir aqui.</p>
@@ -22,6 +22,7 @@ export function CadastroColaboradorForm({ onCadastrado }) {
           <FloatField icon={MapPin} label="CEP" {...campo('cep')}/>
           <FloatField icon={MapPin} label="Estado (UF)" maxLength={2} {...campo('estado')}/>
         </div>
+        {(buscandoCep || erroCep) && <p className="texto-pequeno text-texto-secundario">{buscandoCep ? 'Buscando endereço…' : erroCep}</p>}
         <FloatField icon={MapPin} label="Cidade" {...campo('cidade')}/>
         <div className="grid grid-cols-[1fr_120px] gap-4">
           <FloatField icon={MapPin} label="Rua" {...campo('rua')}/>

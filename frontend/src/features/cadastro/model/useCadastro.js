@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../../entities/estado';
 import { cadastrarUsuario, montarCadastroCliente, validarSenha } from '../../../entities/usuario';
+import { useBuscaCep } from '../../../entities/endereco';
 import { mensagemDeErro } from '../../../shared/api';
 
 export const FORMULARIO_VAZIO = { razaoSocial: '', inscricaoEstadual: '', cnpj: '', cpf: '', telefone: '', celular: '', cep: '', estado: '', cidade: '', rua: '', numero: '', email: '', nome: '', senha: '', confirma: '' };
@@ -18,6 +19,9 @@ export function useCadastro() {
     const pessoaJuridica = tipo === 'juridica';
 
     // Props prontas para um campo controlado: { value, onChange }
+    // CEP completo (8 dígitos) -> preenche rua, cidade e estado pelo ViaCEP.
+    const { buscando: buscandoCep, erroCep } = useBuscaCep(valores.cep, (e) => setValores((atual) => ({ ...atual, rua: e.rua, cidade: e.cidade, estado: e.estado })));
+
     const campo = (nome) => ({ value: valores[nome], onChange: (e) => setValores((atual) => ({ ...atual, [nome]: e.target.value })) });
 
     // POST /usuarios -> cria o CLIENTE e leva ao login.
@@ -32,5 +36,5 @@ export function useCadastro() {
             .finally(() => setEnviando(false));
     };
 
-    return { passo, setPasso, tipo, setTipo, pessoaJuridica, campo, erro, enviando, cadastrar };
+    return { passo, setPasso, tipo, setTipo, pessoaJuridica, campo, buscandoCep, erroCep, erro, enviando, cadastrar };
 }
