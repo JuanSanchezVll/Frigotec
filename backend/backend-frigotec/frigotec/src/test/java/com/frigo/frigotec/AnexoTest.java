@@ -102,10 +102,10 @@ class AnexoTest {
         // texto se passando por JPG
         mvc.perform(multipart("/chamados/1005/anexos").file(arq("falso.jpg", "image/jpeg", "isto nao e uma imagem".getBytes(StandardCharsets.UTF_8)))
                         .header("Authorization", joao))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isBadRequest());
         // PDF não é aceito como anexo de chamado
         mvc.perform(multipart("/chamados/1005/anexos").file(arq("nota.pdf", "application/pdf", pdf())).header("Authorization", joao))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isBadRequest());
         // limite de 5 fotos
         for (int i = 0; i < 5; i++) {
             mvc.perform(multipart("/chamados/1005/anexos").file(arq("f" + i + ".jpg", "image/jpeg", jpeg())).header("Authorization", joao))
@@ -138,7 +138,7 @@ class AnexoTest {
                 .andExpect(status().isUnprocessableEntity());
         // vídeo não é documento
         mvc.perform(multipart("/equipamentos/" + frigoPro + "/documentos").file(arq("v.mp4", "video/mp4", mp4())).header("Authorization", joao))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isBadRequest());
     }
 
     @Test

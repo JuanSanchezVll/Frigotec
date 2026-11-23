@@ -10,6 +10,7 @@ import com.frigo.frigotec.entity.Usuario;
 import com.frigo.frigotec.exception.AcessoNegadoException;
 import com.frigo.frigotec.exception.BuscaNaoEncontradaException;
 import com.frigo.frigotec.exception.ConflitoException;
+import com.frigo.frigotec.exception.ArquivoInvalidoException;
 import com.frigo.frigotec.exception.RegraDeNegocioException;
 import com.frigo.frigotec.repository.AnexoRepository;
 import com.frigo.frigotec.repository.ChamadoRepository;
@@ -209,7 +210,7 @@ public class AnexoService {
         }
         String tipo = arquivo.getContentType() == null ? "" : arquivo.getContentType().toLowerCase();
         if (!permitidos.contains(tipo) || !ArmazenamentoService.assinaturaConfere(tipo, armazenamento.cabecalho(arquivo))) {
-            throw new RegraDeNegocioException("Tipo de arquivo não aceito em " + nome(arquivo) + ". " + dica);
+            throw new ArquivoInvalidoException("Tipo de arquivo não aceito em " + nome(arquivo) + ". " + dica);
         }
         return tipo;
     }
