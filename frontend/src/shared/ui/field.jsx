@@ -47,13 +47,18 @@ export function Combo({ label, options, value, onChange, placeholder, hint, soLi
       </div>
     </Field>);
 }
-/** Campo de data com calendário. */
+/** Máscara dd/mm/aaaa: mantém só dígitos (máx. 8) e insere as barras. */
+const mascararData = (txt) => {
+    const d = txt.replace(/\D/g, '').slice(0, 8);
+    return d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+};
+/** Campo de data com calendário e máscara dd/mm/aaaa. */
 export function DateInput({ label, value, onChange, hint }) {
     const id = useId();
     const nativo = useRef(null);
     return (<Field label={label} hint={hint} htmlFor={id}>
       <div className="relative">
-        <input id={id} className="campo pr-12" placeholder="dd/mm/aaaa" value={value} onChange={(e) => onChange(e.target.value)}/>
+        <input id={id} className="campo pr-12" placeholder="dd/mm/aaaa" inputMode="numeric" maxLength={10} value={value} onChange={(e) => onChange(mascararData(e.target.value))}/>
         <button type="button" aria-label="Abrir calendário" onClick={() => nativo.current?.showPicker?.()} className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-texto-secundario hover:text-primaria">
           <CalendarDays size={20}/>
         </button>
