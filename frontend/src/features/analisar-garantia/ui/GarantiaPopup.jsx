@@ -2,14 +2,16 @@ import { Minus, Plus, ZoomIn } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '../../../entities/estado';
 import { Button, Field, Popup } from '../../../shared/ui';
+import { useDocumentosGarantia } from '../model/useDocumentosGarantia';
 import { NotaFiscal } from './NotaFiscal';
 
-/** Análise de garantia pelo técnico (SDD RN-GAR-03): VALIDADA exige a data de fim; RECUSADA encerra a análise. */
-export function GarantiaPopup({ id, equipamento, dataCompra, aberto, onClose }) {
+/** Análise de garantia pelo técnico, com a nota fiscal real enviada pelo cliente no cadastro do equipamento (SDD RN-GAR-03): VALIDADA exige a data de fim; RECUSADA encerra a análise. */
+export function GarantiaPopup({ id, equipamentoUsuarioId, equipamento, dataCompra, aberto, onClose }) {
     const { validarGarantia } = useApp();
     const [decisao, setDecisao] = useState('aprovar');
     const [fim, setFim] = useState('');
     const [zoom, setZoom] = useState(1);
+    const { documentos, carregando } = useDocumentosGarantia(equipamentoUsuarioId, aberto);
     const confirmar = async () => {
         const ok = await validarGarantia(id, decisao === 'aprovar' ? { validacao: 'VALIDADA', dataFimGarantia: fim } : { validacao: 'RECUSADA' });
         if (ok) onClose();
@@ -17,7 +19,7 @@ export function GarantiaPopup({ id, equipamento, dataCompra, aberto, onClose }) 
     return (<Popup aberto={aberto} onClose={onClose} id="garantia" titulo="Análise de garantia" largura={760}>
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <div>
-          <NotaFiscal zoom={zoom}/>
+          <NotaFiscal documentos={documentos} carregando={carregando} zoom={zoom}/>
           <div className="mt-2 flex items-center gap-2"><Button variante="contorno" tamanho="icone" aria-label="Diminuir zoom" onClick={() => setZoom(1)}><Minus size={18}/></Button><Button variante="contorno" tamanho="icone" aria-label="Aumentar zoom" onClick={() => setZoom(1.6)}><Plus size={18}/></Button><span className="flex items-center gap-1 texto-pequeno text-texto-secundario"><ZoomIn size={16}/>Zoom {Math.round(zoom * 100)}%</span></div>
         </div>
         <div className="space-y-5">

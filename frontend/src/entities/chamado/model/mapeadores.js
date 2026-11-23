@@ -26,6 +26,7 @@ export function chamadoDaApi(dto) {
         garantia: rotuloGarantia(eq?.garantia),
         validade: dataBr(eq?.garantia?.dataFimGarantia),
         garantiaId: eq?.garantia?.id,
+        equipamentoUsuarioId: eq?.equipamentoUsuarioId,
         dataCompra: dataBr(eq?.garantia?.dataCompra),
         tecnico: dto.tecnico?.nomeCompleto,
         tecnicoId: dto.tecnico?.id,

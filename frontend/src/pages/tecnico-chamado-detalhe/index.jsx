@@ -60,7 +60,7 @@ export default function TecnicoChamado() {
         </div>
       </main>
       <div className="fixed bottom-5 right-5 z-30"><Button to={`/tecnico/chamados/${c.id}/conversa`} tamanho="lg" className="rounded-full shadow-3"><MessageSquare size={20}/><span className="max-sm:sr-only">Conversar com o cliente</span></Button></div>
-      <GarantiaPopup id={c.id} equipamento={c.equipamento} dataCompra={c.dataCompra} aberto={garantia} onClose={() => setGarantia(false)}/>
+      <GarantiaPopup id={c.id} equipamentoUsuarioId={c.equipamentoUsuarioId} equipamento={c.equipamento} dataCompra={c.dataCompra} aberto={garantia} onClose={() => setGarantia(false)}/>
       <FinalizarPopup id={c.id} aberto={fin} onClose={() => setFin(false)}/>
       <AgendarVisitaPopup id={c.id} aberto={visita} onClose={() => setVisita(false)}/>
     </>);
