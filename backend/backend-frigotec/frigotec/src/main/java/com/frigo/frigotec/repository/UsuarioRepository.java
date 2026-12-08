@@ -13,6 +13,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
     boolean existsByCnpj(String cnpj);
     boolean existsByCpf(String cpf);
     boolean existsByEmail(String email);
+    boolean existsByCelular(String celular);
     Optional<Usuario> findByEmail(String email);
     List<Usuario> findByPerfilInOrderByNomeCompletoAsc(Collection<Perfil> perfis);
+
 }
