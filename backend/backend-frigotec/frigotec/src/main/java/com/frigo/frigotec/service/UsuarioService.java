@@ -6,6 +6,9 @@ import com.frigo.frigotec.entity.Empresa;
 import com.frigo.frigotec.entity.Perfil;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
 import com.frigo.frigotec.entity.Endereco;
 import com.frigo.frigotec.exception.CnpjOuCpfTemQueEstarPreenchidoException;
 import com.frigo.frigotec.dto.UsuarioCadastroDto;
@@ -19,6 +22,8 @@ import com.frigo.frigotec.repository.EnderecoRepository;
 import com.frigo.frigotec.repository.UsuarioRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+
+import javax.swing.text.html.Option;
 
 @Service
 public class UsuarioService {
@@ -76,6 +81,61 @@ public List<UsuarioDto> listarColaboradores() {
             .toList();
 }
 
+public UsuarioDto editarColaborador(UsuarioCadastroDto usuario , UUID id){
+    if(!repository.existsById(id)){
+        throw new BuscaNaoEncontradaException("Usuario não encontrado");
+    }
+    // Validações de cadastro ficam aqui
+    validacaoCadastroUsuario(usuario);
+
+    Usuario entity = repository.findById(id).get();
+
+    Usuario edit = usuarioMapper.toEntity(usuario);
+
+    entity.setEndereco(edit.getEndereco());
+    entity.setEmail(edit.getEmail());
+    entity.setSenha(edit.getSenha());
+    entity.setTelefone(edit.getTelefone());
+    entity.setCelular(edit.getCelular());
+    entity.setPerfil(edit.getPerfil());
+    entity.setNomeCompleto(edit.getNomeCompleto());
+
+    repository.save(entity);
+
+    return usuarioMapper.toDto(entity);
+}
+
+public void deletarColaborador(UUID id){
+    if(!repository.existsById(id)){
+        throw new BuscaNaoEncontradaException("Usuario nao existente");
+    }
+    repository.deleteById(id);
+
+}
+
+public void validacaoCadastroUsuario(UsuarioCadastroDto usuario) {
+
+    if(usuario.getCnpj()!= null && !usuario.getCnpj().isBlank()) {
+        if(repository.existsByCnpj(usuario.getCnpj())) {
+            throw new ConflitoException("Já existe um usuario cadastrado com este cnpj.");
+        }
+    }
+    if(usuario.getCpf()!= null && !usuario.getCpf().isBlank()) {
+        if (!repository.existsByCpf(usuario.getCpf())) {
+            throw new ConflitoException("Já existe usuario com esse cpf");
+        }
+    }
+
+    if (!repository.existsByEmail(usuario.getEmail())) {
+            throw new ConflitoException("Já existe usuario com esse email");
+        }
+
+    if(!repository.existsByCelular(usuario.getCelular())){
+        throw new ConflitoException("Já existe um usuario com esse numero de ceular");
+    }
+}
+
+
 private UsuarioDto salvar(UsuarioCadastroDto novoUsuario, Perfil perfil) {
 
     boolean temCpf = novoUsuario.getCpf() != null && !novoUsuario.getCpf().isBlank();
@@ -90,27 +150,7 @@ private UsuarioDto salvar(UsuarioCadastroDto novoUsuario, Perfil perfil) {
         throw new CnpjOuCpfTemQueEstarPreenchidoException("É obrigatório informar o CPF (Pessoa Física) ou " +
                 "o CNPJ (Pessoa Jurídica).");
     }
-
-
-    if (repository.existsByEmail(novoUsuario.getEmail())) {
-        throw new EmailJaCadastradoException("E-mail já cadastrado no sistema.");
-    }
-
-
-    if (temCpf) {
-        if (repository.existsByCpf(novoUsuario.getCpf())) {
-            throw new CpfJaCadastradoException("CPF já cadastrado no sistema.");
-        }
-        novoUsuario.setCnpj(null);
-        novoUsuario.setEmpresa(null);
-    }
-
-
-    if (temCnpj) {
-        if (repository.existsByCnpj(novoUsuario.getCnpj())) {
-            throw new CnpjJaExisteException("Cnpj já cadastrado no sistema.");
-        }
-    }
+    validacaoCadastroUsuario(novoUsuario);
 
     Usuario usuarioEntity = usuarioMapper.toEntity(novoUsuario);
     usuarioEntity.setPerfil(perfil);
