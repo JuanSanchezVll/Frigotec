@@ -52,7 +52,7 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.listarColaboradores());
     }
 
-    @GetMapping("/colaboradores/{id}")
+    @PutMapping("/colaboradores/{id}")
     public ResponseEntity<UsuarioDto> editarColaborador(@RequestBody UsuarioCadastroDto usuario, @PathVariable UUID id) {
         return ResponseEntity.status(HttpStatus.OK).body(usuarioService.editarColaborador(usuario, id));
     }
